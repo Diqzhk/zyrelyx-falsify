@@ -1,0 +1,1 @@
+{"description":"Falsify — multi-agent claim verification with deterministic span-verified citations.","license":"MIT","name":"falsify","private":true,"scripts":{"serve":"node server.mjs","test":"node --test tests/core.test.mjs"},"type":"module","version":"1.0.0"}

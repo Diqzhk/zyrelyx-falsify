@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Falsify — Multi-Agent Claim Verification</title>
+<meta name="description" content="Falsify technical and statistical claims against primary sources, with citations verified deterministically, character for character.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">F!</div>
+    <div>
+      <h1>FALSIFY</h1>
+      <p class="tagline">Multi-agent claim verification. Every quote verified character-for-character — or it doesn't ship.</p>
+    </div>
+  </div>
+  <div class="mode-badge" id="modeBadge">OFFLINE · deterministic corpus</div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="verify" role="tab">Verify a claim</button>
+  <button class="tab" data-tab="eval" role="tab">Eval: Falsify vs single-shot baseline</button>
+  <button class="tab" data-tab="sources" role="tab">Source corpus</button>
+</nav>
+
+<main>
+  <!-- ============ VERIFY TAB ============ -->
+  <section id="tab-verify" class="tabpage active">
+    <div class="layout">
+      <div class="panel input-panel">
+        <label for="claimInput">Claim to verify</label>
+        <textarea id="claimInput" rows="4" placeholder="Paste a technical or statistical claim — a benchmark boast, a viral chart caption, a paper abstract line…"></textarea>
+
+        <div class="presets">
+          <span class="presets-label">Try a preset (full pipeline, offline, deterministic):</span>
+          <div id="presetChips" class="chips"></div>
+        </div>
+
+        <div class="controls">
+          <label class="check">
+            <input type="checkbox" id="liveToggle">
+            Live mode — fetch live sources (Wikipedia API); optional Gemini planning with your own key
+          </label>
+          <div id="liveFields" class="live-fields hidden">
+            <label for="apiKey">Your Gemini API key <span class="hint">(optional — held in memory only, sent only to Google)</span></label>
+            <input type="password" id="apiKey" autocomplete="off" placeholder="AIza… (optional)">
+          </div>
+          <button id="runBtn" class="primary">Run the swarm →</button>
+          <div class="cache-row">
+            <span id="cacheNote" class="hint"></span>
+            <button id="clearCacheBtn" class="ghost" type="button">Clear result cache</button>
+          </div>
+        </div>
+
+        <div id="notice" class="notice hidden" role="alert"></div>
+
+        <h3>Agent graph</h3>
+        <div class="graph" id="graph">
+          <div class="node" data-node="planner"><span class="node-icon">◈</span><span class="node-name">Planner</span><span class="node-status">idle</span></div>
+          <div class="edge"></div>
+          <div class="node" data-node="researcher"><span class="node-icon">⌕</span><span class="node-name">Researchers</span><span class="node-status">idle</span></div>
+          <div class="edge"></div>
+          <div class="node" data-node="skeptic"><span class="node-icon">⚖</span><span class="node-name">Skeptic</span><span class="node-status">idle</span></div>
+          <div class="edge"></div>
+          <div class="node" data-node="synthesizer"><span class="node-icon">▣</span><span class="node-name">Synthesizer</span><span class="node-status">idle</span></div>
+        </div>
+        <ol id="stageLog" class="stage-log" aria-live="polite"></ol>
+      </div>
+
+      <div class="panel result-panel">
+        <div id="resultEmpty" class="empty">
+          <p>No verdict yet. Pick a preset or paste a claim and run the swarm.</p>
+          <p class="hint">Guarantee: any quote shown here has passed an exact substring check against its source text. Claims with no evidence are flagged <strong>UNVERIFIED</strong> — never dressed up.</p>
+        </div>
+        <div id="result" class="hidden"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EVAL TAB ============ -->
+  <section id="tab-eval" class="tabpage">
+    <div class="panel">
+      <h2>Eval — 10 tricky claims, both engines run live</h2>
+      <p class="hint">Nothing here is hard-coded: pressing the button runs Falsify's full pipeline <em>and</em> a naive single-pass baseline (the stand-in for a single-shot LLM answer with no evidence gate) over the same curated corpus, then scores both against ground-truth labels. Traps include a polarity swap, a cherry-picked benchmark subset, percentage-points vs percent, a base-rate fallacy, correlation-as-causation, and survivorship bias.</p>
+      <button id="evalBtn" class="primary">Run eval</button>
+      <div id="evalSummary" class="eval-summary hidden"></div>
+      <div id="evalTable"></div>
+      <div class="export-row">
+        <button id="exportEvalJson" class="ghost" type="button" disabled>Export eval audit (JSON)</button>
+        <button id="exportEvalMd" class="ghost" type="button" disabled>Export eval audit (Markdown)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SOURCES TAB ============ -->
+  <section id="tab-sources" class="tabpage">
+    <div class="panel">
+      <h2>Offline source corpus</h2>
+      <p class="hint">The offline demo verifies against these curated, abridged snapshots of real publications. They exist so the full pipeline runs deterministically with no network and no API key. In live mode, sources are fetched fresh instead. Snapshot text is exactly what spans are verified against — nothing is quoted from memory.</p>
+      <div id="sourceList"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Falsify · Built for the Zyrelyx Global AI Hackathon (sprint 1–7 Dec 2026) · MIT License · Third-party disclosures in the README.</p>
+</footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
